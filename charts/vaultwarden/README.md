@@ -215,7 +215,10 @@ By default, the chart deploys a [service account](https://kubernetes.io/docs/ref
 serviceAccount:
   create: true
   name: "vaultwarden-svc"
+  automountServiceAccountToken: true
 ```
+
+Set `automountServiceAccountToken: false` if the pods do not need Kubernetes API access.
 
 ### MFA/2FA settings
 
@@ -406,6 +409,7 @@ helm -n $NAMESPACE uninstall $RELEASE_NAME
 | `priorityClassName`         | Assign a priority class to pods                                                           | `""`                 |
 | `serviceAccount.create`     | Create a service account                                                                  | `true`               |
 | `serviceAccount.name`       | Name of the service account to create                                                     | `vaultwarden-svc`    |
+| `serviceAccount.automountServiceAccountToken` | Mount the API token into the pods (Vaultwarden does not need Kubernetes API access) | `true` |
 | `podSecurityContext`        | Pod security options                                                                      | `{}`                 |
 | `securityContext`           | Default security options to run vault as read only container without privilege escalation | `{}`                 |
 | `dnsConfig`                 | Pod DNS options                                                                           | `{}`                 |

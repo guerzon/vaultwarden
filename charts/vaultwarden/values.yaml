@@ -124,10 +124,12 @@ priorityClassName: ""
 
 ## @param serviceAccount.create Create a service account
 ## @param serviceAccount.name Name of the service account to create
+## @param serviceAccount.automountServiceAccountToken Mount the API token into the pods (Vaultwarden does not need Kubernetes API access)
 ##
 serviceAccount:
   create: true
   name: "vaultwarden-svc"
+  automountServiceAccountToken: true
 
 ## @param podSecurityContext Pod security options
 ##
