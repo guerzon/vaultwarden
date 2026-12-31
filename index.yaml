@@ -6,7 +6,7 @@ entries:
     created: "2026-12-22T04:47:55.22818999Z"
     description: vaultwarden is an unofficial Bitwarden-compatible server written
       in Rust
-    digest: 5d3aec4e6377c7d6b0ad8e53b24e079d6009314ba99c8f4b25f7828a1debdd58
+    digest: 90c28322a4b6965706dac9ad6fffd4b160925f414171d13b933cc773a0dd76ac
     keywords:
     - Rust
     - vaultwarden
