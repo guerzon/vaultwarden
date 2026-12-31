@@ -10,6 +10,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     runs-on: ubuntu-latest
     steps:
 
@@ -37,9 +38,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run chart-releaser
-        uses: helm/chart-releaser-action@v1.5.0
+        uses: helm/chart-releaser-action@92c6b97fa9f664492a2592e0d1d80bc6bf378957 # v1.9.0
         with:
           config: cr.yaml
+          skip_existing: true
         env:
           CR_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
 
@@ -50,6 +52,15 @@ jobs:
           repo="ghcr.io/${{ github.repository }}"
           for pkg in .cr-release-packages/*.tgz; do
             chart=$(helm show chart "$pkg" | sed -n 's/^name: //p')
-            digest=$(helm push "$pkg" "oci://${repo}" 2>&1 | tee /dev/stderr | sed -n 's/^Digest: //p')
+            version=$(helm show chart "$pkg" | sed -n 's/^version: //p')
+            if helm show chart "oci://${repo}/${chart}" --version "$version" >/dev/null 2>&1; then
+              # Never overwrite a published version with rebuilt bytes; (re)sign what is
+              # already there, in case an earlier run pushed it but failed to sign.
+              echo "${chart} ${version} already in registry, not pushing"
+              digest=$(helm pull "oci://${repo}/${chart}" --version "$version" -d "$(mktemp -d)" 2>&1 | tee /dev/stderr | sed -n 's/^Digest: //p')
+            else
+              digest=$(helm push "$pkg" "oci://${repo}" 2>&1 | tee /dev/stderr | sed -n 's/^Digest: //p')
+            fi
+            test -n "$digest" || { echo "could not determine digest of ${chart} ${version}"; exit 1; }
             cosign sign --yes "${repo}/${chart}@${digest}"
           done
